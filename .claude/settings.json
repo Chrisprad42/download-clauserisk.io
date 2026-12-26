@@ -1,0 +1,10 @@
+{
+  "enabledPlugins": {
+    "claude-code-setup@anthropic-plugin-directory": true,
+    "feature-dev@anthropic-plugin-directory": true,
+    "security-guidance@anthropic-plugin-directory": true,
+    "frontend-design@anthropic-plugin-directory": true,
+    "claude-md-management@anthropic-plugin-directory": true,
+    "commercial-legal@anthropic-plugin-directory": true
+  }
+}
