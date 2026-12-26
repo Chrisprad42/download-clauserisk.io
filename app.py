@@ -1,7 +1,7 @@
 """Interface web locale pour l'agent linkedin-lead.
 
 Prérequis :
-    pip install anthropic streamlit
+    pip install -r requirements.txt
     export ANTHROPIC_API_KEY=<clé>
     export LINKEDIN_LEAD_AGENT_ID=<id>
 
@@ -13,6 +13,8 @@ import os
 
 import anthropic
 import streamlit as st
+
+from environnement import obtenir_environnement
 
 st.set_page_config(page_title="LinkedIn Lead", page_icon="🎯", layout="wide")
 
@@ -36,16 +38,9 @@ if st.button("🔍 Trouver 10 leads", type="primary", disabled=not target_profil
     agent_id = os.environ["LINKEDIN_LEAD_AGENT_ID"]
 
     with st.status("Création de la session...", expanded=False) as status:
-        environment = client.beta.environments.create(
-            name="linkedin-lead-env",
-            config={
-                "type": "cloud",
-                "networking": {"type": "unrestricted"},
-            },
-        )
         session = client.beta.sessions.create(
             agent={"type": "agent", "id": agent_id},
-            environment_id=environment.id,
+            environment_id=obtenir_environnement(client),
             title=f"Leads : {target_profile[:60]}",
         )
         status.update(

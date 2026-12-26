@@ -23,7 +23,7 @@ recommandées adaptées au profil d'entreprise fourni, et la liste des sources.
 ## Installation
 
 ```bash
-pip install anthropic
+pip install -r ../requirements.txt
 ```
 
 ## Création de l'agent (une seule fois)
@@ -52,7 +52,6 @@ export VEILLE_ENERGIE_ENV_ID=<id de l'environnement>
 ## Interface web locale
 
 ```bash
-pip install streamlit
 streamlit run app.py
 ```
 
@@ -68,7 +67,9 @@ python schedule_agent.py
 
 Le script crée un « scheduled deployment » : chaque lundi, une session est
 ouverte automatiquement et le bulletin est consultable dans la console
-Anthropic. Commandes utiles :
+Anthropic. Si une planification existe déjà pour cet agent, le script s'arrête
+sans rien créer ; `python schedule_agent.py --nouveau` en ajoute une autre
+(bulletin supplémentaire, facturé en plus). Commandes utiles :
 
 ```bash
 ant beta:deployments run --deployment-id <id>     # test immédiat

@@ -1,7 +1,7 @@
 """Lance une session de veille réglementaire énergie à la demande.
 
 Prérequis :
-    pip install anthropic
+    pip install -r ../requirements.txt
     ant beta:agents create < agent.yaml   # une seule fois — notez l'ID
     export ANTHROPIC_API_KEY=<clé>
     export VEILLE_ENERGIE_AGENT_ID=<id>

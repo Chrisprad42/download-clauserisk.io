@@ -1,7 +1,7 @@
 """Interface web locale pour l'agent veille-energie.
 
 Prérequis :
-    pip install anthropic streamlit
+    pip install -r ../requirements.txt
     export ANTHROPIC_API_KEY=<clé>
     export VEILLE_ENERGIE_AGENT_ID=<id>
     export VEILLE_ENERGIE_ENV_ID=<id>   # optionnel — réutilise un environnement
@@ -46,11 +46,19 @@ with col2:
         ],
     )
 
-if st.button("🔍 Lancer la veille", type="primary"):
+lancer = st.button("🔍 Lancer la veille", type="primary")
+
+# Hors du « if » : Streamlit réexécute tout le script à chaque clic, le
+# bulletin est donc conservé dans session_state et réaffiché ici.
+zone_statut = st.container()
+output = st.empty()
+
+if lancer:
+    st.session_state.pop("bulletin", None)
     client = anthropic.Anthropic()
     agent_id = os.environ["VEILLE_ENERGIE_AGENT_ID"]
 
-    with st.status("Création de la session...", expanded=False) as status:
+    with zone_statut.status("Création de la session...", expanded=False) as status:
         env_id = os.environ.get("VEILLE_ENERGIE_ENV_ID")
         if not env_id:
             environment = client.beta.environments.create(
@@ -79,7 +87,6 @@ if st.button("🔍 Lancer la veille", type="primary"):
         f"actions recommandées et sources."
     )
 
-    output = st.empty()
     collected = ""
 
     with client.beta.sessions.events.stream(session_id=session.id) as stream:
@@ -105,10 +112,14 @@ if st.button("🔍 Lancer la veille", type="primary"):
             elif event.type == "session.status_terminated":
                 break
 
+    st.session_state["bulletin"] = collected
+
+if bulletin := st.session_state.get("bulletin"):
+    output.markdown(bulletin)
     st.success("Veille terminée ! Le bulletin complet est affiché ci-dessus.")
     st.download_button(
         "💾 Télécharger le bulletin (Markdown)",
-        collected,
+        bulletin,
         file_name="bulletin-veille-energie.md",
         mime="text/markdown",
     )

@@ -1,7 +1,7 @@
 """Lance une session de l'agent linkedin-lead.
 
 Prérequis :
-    pip install anthropic
+    pip install -r requirements.txt
     ant beta:agents create < agent.yaml   # une seule fois — notez l'ID
     export ANTHROPIC_API_KEY=<clé>
     export LINKEDIN_LEAD_AGENT_ID=<id>
@@ -14,6 +14,8 @@ import os
 
 import anthropic
 
+from environnement import obtenir_environnement
+
 client = anthropic.Anthropic()
 
 AGENT_ID = os.environ["LINKEDIN_LEAD_AGENT_ID"]
@@ -23,17 +25,9 @@ def run_lead_session(target_profile: str) -> None:
     """target_profile : description en langage naturel du lead idéal,
     ex. "CTO de startups SaaS françaises de 10 à 50 employés".
     """
-    environment = client.beta.environments.create(
-        name="linkedin-lead-env",
-        config={
-            "type": "cloud",
-            "networking": {"type": "unrestricted"},
-        },
-    )
-
     session = client.beta.sessions.create(
         agent={"type": "agent", "id": AGENT_ID},
-        environment_id=environment.id,
+        environment_id=obtenir_environnement(client),
         title=f"Leads : {target_profile[:60]}",
     )
     print(f"Session créée : {session.id}\nRecherche en cours...\n")
