@@ -5,7 +5,7 @@ une nouvelle session qui produit le bulletin hebdomadaire, consultable dans
 la console Anthropic (https://platform.claude.com).
 
 Prérequis :
-    pip install anthropic
+    pip install -r ../requirements.txt
     export ANTHROPIC_API_KEY=<clé>
     export VEILLE_ENERGIE_AGENT_ID=<id>
     export VEILLE_ENERGIE_ENV_ID=<id>
@@ -13,9 +13,14 @@ Prérequis :
 
 Usage :
     python3 schedule_agent.py
+    python3 schedule_agent.py --nouveau   # ajoute une planification de plus
+
+Sans --nouveau, le script s'arrête si une planification existe déjà pour cet
+agent, afin d'éviter des bulletins en double (et facturés en double).
 """
 
 import os
+import sys
 
 import anthropic
 
@@ -23,6 +28,7 @@ client = anthropic.Anthropic()
 
 AGENT_ID = os.environ["VEILLE_ENERGIE_AGENT_ID"]
 ENV_ID = os.environ["VEILLE_ENERGIE_ENV_ID"]
+NOM = "Veille énergie hebdomadaire"
 PROFIL = os.environ.get(
     "VEILLE_ENERGIE_PROFIL", "toutes entreprises françaises, tous secteurs"
 )
@@ -41,8 +47,20 @@ if not hasattr(client.beta, "deployments"):
         "Mettez à jour : pip install -U anthropic"
     )
 
+if "--nouveau" not in sys.argv[1:]:
+    for existant in client.beta.deployments.list(agent_id=AGENT_ID, limit=100):
+        if existant.name == NOM:
+            raise SystemExit(
+                f"Planification déjà existante : {existant.id} "
+                f"(statut : {existant.status}). Rien n'a été créé.\n"
+                "Le profil d'entreprise de cette planification reste inchangé.\n"
+                "Pour en ajouter une autre (bulletin supplémentaire, facturé en "
+                "plus) :\n"
+                "  python3 schedule_agent.py --nouveau"
+            )
+
 deployment = client.beta.deployments.create(
-    name="Veille énergie hebdomadaire",
+    name=NOM,
     agent=AGENT_ID,
     environment_id=ENV_ID,
     initial_events=[

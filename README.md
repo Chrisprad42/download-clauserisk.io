@@ -20,7 +20,7 @@ en français, prêts à envoyer manuellement.
 ## Installation
 
 ```bash
-pip install anthropic
+pip install -r requirements.txt
 ```
 
 ## Création de l'agent (une seule fois)
